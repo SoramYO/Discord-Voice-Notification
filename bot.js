@@ -132,6 +132,20 @@ client.on(Events.MessageCreate, async (message) => {
         audioQueues.delete(message.guild.id);
         message.reply('Bot đã rời voice');
     }
+    if(command === 'speak'){
+        const text = message.content.slice(6).trim();
+        const data = activeConnections.get(message.guild.id);
+        if (!data) {
+            return message.reply('Bot chưa vào voice channel');
+        }
+        const file = path.join(__dirname, `tts_${Date.now()}.mp3`);
+        if (await generateSpeech(text, file)) {
+            playAudio(data.connection, file);
+            message.reply('Đang phát âm thanh');
+        } else {
+            message.reply('Lỗi khi tạo âm thanh');
+        }
+    }
 });
 
 // ===== VOICE STATE =====
